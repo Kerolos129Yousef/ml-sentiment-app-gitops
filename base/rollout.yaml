@@ -1,0 +1,57 @@
+# apps/ml-sentiment-app/base/rollout.yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: ml-sentiment-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ml-sentiment-app
+  template:
+    metadata:
+      labels:
+        app: ml-sentiment-app
+    spec:
+      containers:
+        - name: ml-sentiment-app
+          image: myregistry.localhost:5001/ml-sentiment-app
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: ml-sentiment-app-config
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+  strategy:
+    canary:
+      stableService: ml-sentiment-app
+      canaryService: ml-sentiment-app-canary
+      steps:
+        - setWeight: 02
+        - pause: {duration: 30s}
+        - setWeight: 40
+        - pause: {duration: 30s}
+        - setWeight: 60
+        - pause: {duration: 30s}
+        - setWeight: 80
+        - pause: {duration: 30s}
+        - setWeight: 100

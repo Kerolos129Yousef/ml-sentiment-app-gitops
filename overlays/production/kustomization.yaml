@@ -1,0 +1,24 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../base
+
+images:
+  - name: myregistry.localhost:5001/ml-sentiment-app
+    newTag: 2410db5b5c5f00432a193f6da0b793b7730cbe29
+
+patches:
+  - target:
+      kind: Rollout
+      name: ml-sentiment-app
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 2
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/limits/cpu
+        value: "1"
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/limits/memory
+        value: "1Gi"

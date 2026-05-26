@@ -1,0 +1,13 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - configmap.yaml
+  - rollout.yaml
+  - service.yaml
+  - canary-service.yaml
+
+labels:
+  - pairs:
+      app.kubernetes.io/name: ml-sentiment-app
+      app.kubernetes.io/part-of: ml-sentiment-app
