@@ -35,52 +35,7 @@ The live cluster always reflects the desired state declared in this repository. 
 
 ## System Architecture
 
-```
-CI produces image → Local Registry (registry.local:5000)
-                              │
-          Developer manually updates newTag SHA in
-          overlays/production/kustomization.yaml
-                              │
-                              ▼
-              ┌─────────────────────────────┐
-              │   Gitea: team-gitops repo   │  ◀── this repo (mirrored on GitHub)
-              │   (main branch)             │
-              └─────────────────────────────┘
-                              │  ArgoCD polls every ~3 min
-                              │  (or immediately on webhook)
-                              ▼
-                        ┌──────────┐
-                        │  ArgoCD  │  auto-sync · self-heal · prune
-                        └──────────┘
-                              │  kubectl apply (Kustomize overlay)
-                              ▼
-              ┌───────────────────────────────────────┐
-              │         k3d Kubernetes Cluster         │
-              │         k3d-cisc814-team1              │
-              │                                       │
-              │  ┌────────────┐  ┌─────────────────┐  │
-              │  │  ConfigMap │  │ Argo Rollout     │  │
-              │  │  (config)  │  │ (canary strategy)│  │
-              │  └────────────┘  └─────────────────┘  │
-              │                         │              │
-              │         ┌───────────────┴────────┐     │
-              │         ▼                        ▼     │
-              │  ┌─────────────┐      ┌──────────────┐ │
-              │  │  Stable Svc │      │  Canary Svc  │ │
-              │  │  (80% traffic)     │  (20%→100%)  │ │
-              │  └─────────────┘      └──────────────┘ │
-              │                                       │
-              │  ┌────────────────────────────────┐   │
-              │  │  Prometheus + ServiceMonitor    │   │
-              │  │  scrapes /metrics every 15s     │   │
-              │  └────────────────────────────────┘   │
-              │                                       │
-              │  ┌────────────────────────────────┐   │
-              │  │  Grafana  (dashboard as code)   │   │
-              │  │  provisioned via ConfigMap      │   │
-              │  └────────────────────────────────┘   │
-              └───────────────────────────────────────┘
-```
+![Application Architecture](https://github.com/Kerolos129Yousef/ml-sentiment-app/blob/main/assets/images/Architecture.jpeg)
 
 ---
 
